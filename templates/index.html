@@ -3,14 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Credit Helper - Кредитный помощник</title>
-
+    <title>Kredit Helper - Кредитный помощник</title>
+    
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-
+    
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
+    
     <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
@@ -18,8 +18,9 @@
         <!-- Header -->
         <header class="header">
             <div class="logo">
+                <!-- Логотип как текст с обводкой -->
                 <div class="logo-wrapper">
-                    <span class="logo-text-main">Credit Helper</span>
+                    <span class="logo-text-main">Kredit Helper</span>
                     <span class="logo-glow"></span>
                 </div>
             </div>
@@ -36,7 +37,7 @@
                     <button class="auth-tab active" id="loginTab">Вход</button>
                     <button class="auth-tab" id="registerTab">Регистрация</button>
                 </div>
-
+                
                 <div class="auth-form" id="loginForm">
                     <div class="form-field">
                         <label class="form-label"><i class="fas fa-user"></i> Логин</label>
@@ -50,7 +51,7 @@
                         <i class="fas fa-sign-in-alt"></i> Войти
                     </button>
                 </div>
-
+                
                 <div class="auth-form" id="registerForm" style="display:none;">
                     <div class="form-field">
                         <label class="form-label"><i class="fas fa-user"></i> Логин</label>
@@ -73,11 +74,13 @@
 
         <!-- Основное приложение -->
         <div id="mainApp" style="display:none;">
+            <!-- Hero Section -->
             <section class="hero">
                 <h1 class="hero-title">Кредитный помощник</h1>
                 <p class="hero-subtitle">ИИ оценивает кредитоспособность в несколько шагов</p>
             </section>
 
+            <!-- Пошаговая форма -->
             <section class="form-section">
                 <div class="step-progress">
                     <div class="step-indicator">
@@ -92,6 +95,7 @@
                     <div class="step-label" id="stepLabel">Шаг 1: Личная информация</div>
                 </div>
 
+                <!-- Шаг 1 -->
                 <div class="step-content active" data-step="1">
                     <div class="step-card">
                         <div class="step-icon"><i class="fas fa-user-circle"></i></div>
@@ -113,6 +117,7 @@
                     </div>
                 </div>
 
+                <!-- Шаг 2 -->
                 <div class="step-content" data-step="2">
                     <div class="step-card">
                         <div class="step-icon"><i class="fas fa-chart-line"></i></div>
@@ -137,6 +142,7 @@
                     </div>
                 </div>
 
+                <!-- Шаг 3 -->
                 <div class="step-content" data-step="3">
                     <div class="step-card">
                         <div class="step-icon"><i class="fas fa-credit-card"></i></div>
@@ -168,6 +174,7 @@
                     </div>
                 </div>
 
+                <!-- Шаг 4 -->
                 <div class="step-content" data-step="4">
                     <div class="step-card">
                         <div class="step-icon"><i class="fas fa-hand-holding-usd"></i></div>
@@ -205,8 +212,9 @@
             </section>
         </div>
 
+        <!-- Footer -->
         <footer class="footer">
-            <p>&copy; 2026 Credit Helper. Все права защищены.</p>
+            <p>&copy; 2026 Kredit Helper. Все права защищены.</p>
             <div class="footer-links">
                 <a href="#"><i class="fab fa-github"></i></a>
                 <a href="#"><i class="fab fa-telegram"></i></a>
@@ -215,15 +223,16 @@
         </footer>
     </div>
 
-    <!-- Страница результата -->
+    <!-- Страница результата (отдельная) -->
     <div class="result-page" id="resultPage">
         <div class="result-page-content">
             <button class="result-close" onclick="closeResult()">
                 <i class="fas fa-times"></i>
             </button>
-
+            
             <h2 class="result-page-title">📊 Ваш результат</h2>
-
+            
+            <!-- Аналитика -->
             <div class="analysis-container" id="analysisContainer">
                 <div class="analysis-grid">
                     <div class="analysis-item">
@@ -253,11 +262,13 @@
                 </div>
             </div>
 
+            <!-- Решение -->
             <div class="result-decision-container" id="resultDecisionContainer" style="display:none;">
                 <div class="result-decision-card" id="resultCard">
                     <div class="result-decision-icon" id="resultIcon"></div>
                     <div class="result-decision-text" id="resultDecisionText"></div>
-
+                    
+                    <!-- Процент с анимацией роста -->
                     <div class="result-probability-container">
                         <span class="result-probability-label">Вероятность одобрения</span>
                         <div class="result-probability-number">
@@ -267,10 +278,10 @@
                             <div class="result-probability-fill" id="probabilityFill"></div>
                         </div>
                     </div>
-
+                    
                     <div class="result-rate" id="resultRateText"></div>
                     <div class="result-reason" id="resultReasonText"></div>
-
+                    
                     <div class="result-details">
                         <h4>📋 Детальный анализ</h4>
                         <div id="resultDetails"></div>
