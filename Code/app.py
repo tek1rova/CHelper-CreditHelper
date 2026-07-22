@@ -16,7 +16,7 @@ from model import credit_model, calculate_pdn
 app = FastAPI(
     title="Credit Helper - Кредитный помощник",
     description="ИИ система оценки кредитоспособности",
-    version="Code.0.0"
+    version="1.0.0"
 )
 
 # Настройка CORS
@@ -213,7 +213,7 @@ async def health():
 if __name__ == "__main__":
     uvicorn.run(
         "app:app",
-        host="127.0.0.Code",
+        host="127.0.0.1",
         port=8000,
         reload=True,
         log_level="info"
