@@ -3,6 +3,42 @@ let currentStep = 1;
 let isLoggedIn = false;
 let userId = null;
 
+// ============ ПЛАВНЫЕ ПЕРЕХОДЫ МЕЖДУ ЭКРАНАМИ ============
+
+function revealView(el, display) {
+    el.style.display = display;
+    el.classList.remove('view-anim');
+    void el.offsetWidth; // reflow, чтобы перезапустить анимацию
+    el.classList.add('view-anim');
+}
+
+function fadeSwap(hideEl, showEl, showDisplay) {
+    showDisplay = showDisplay || 'block';
+    if (hideEl && hideEl.style.display !== 'none') {
+        hideEl.classList.add('view-leaving');
+        setTimeout(() => {
+            hideEl.style.display = 'none';
+            hideEl.classList.remove('view-leaving');
+            revealView(showEl, showDisplay);
+        }, 300);
+    } else {
+        revealView(showEl, showDisplay);
+    }
+}
+
+// ============ ТИТУЛЬНАЯ СТРАНИЦА ============
+
+function showAuth() {
+    fadeSwap(document.getElementById('welcomeSection'),
+             document.getElementById('authSection'), 'block');
+}
+
+function showWelcome() {
+    document.getElementById('authSection').style.display = 'none';
+    document.getElementById('mainApp').style.display = 'none';
+    revealView(document.getElementById('welcomeSection'), 'flex');
+}
+
 // ============ АВТОРИЗАЦИЯ ============
 
 // Переключение вкладок
@@ -74,10 +110,10 @@ async function login() {
         if (data.success) {
             isLoggedIn = true;
             userId = data.user_id;
-            document.getElementById('authSection').style.display = 'none';
-            document.getElementById('mainApp').style.display = 'block';
             document.getElementById('navLogout').style.display = 'block';
             document.getElementById('navLogout').addEventListener('click', logout);
+            fadeSwap(document.getElementById('authSection'),
+                     document.getElementById('mainApp'), 'block');
             showStep(1);
         } else {
             alert(data.message);
@@ -91,10 +127,10 @@ async function login() {
 function logout() {
     isLoggedIn = false;
     userId = null;
-    document.getElementById('authSection').style.display = 'block';
     document.getElementById('mainApp').style.display = 'none';
     document.getElementById('navLogout').style.display = 'none';
     document.getElementById('resultPage').style.display = 'none';
+    showWelcome();
 }
 
 // ============ ПОШАГОВАЯ ФОРМА ============
@@ -142,14 +178,21 @@ function prevStep(step) {
 // ============ ОТКРЫТИЕ/ЗАКРЫТИЕ РЕЗУЛЬТАТА ============
 
 function openResultPage() {
-    document.getElementById('resultPage').style.display = 'flex';
+    const page = document.getElementById('resultPage');
+    page.style.display = 'flex';
     document.body.style.overflow = 'hidden';
+    // Сброс состояния перед новым анализом
+    document.getElementById('analysisContainer').style.display = 'block';
+    document.getElementById('resultDecisionContainer').style.display = 'none';
+    document.getElementById('resultProbabilityNumber').textContent = '0';
+    document.getElementById('probabilityFill').style.width = '0%';
 }
 
 function closeResult() {
     document.getElementById('resultPage').style.display = 'none';
     document.body.style.overflow = 'auto';
-    // Возвращаемся к форме
+    document.getElementById('analysisContainer').style.display = 'block';
+    document.getElementById('resultDecisionContainer').style.display = 'none';
     document.querySelector('.form-section').scrollIntoView({ behavior: 'smooth' });
 }
 
@@ -201,10 +244,10 @@ async function submitForm() {
         // Показываем аналитику
         showAnalysis(data);
         
-        // Через 3 секунды показываем решение с анимациями
+        // Через 2 секунды показываем решение с анимациями
         setTimeout(() => {
             showDecision(result);
-        }, 3200);
+        }, 2000);
         
     } catch (error) {
         console.error('Error:', error);
@@ -215,16 +258,27 @@ async function submitForm() {
     }
 }
 
+// ============ РАСЧЁТ ПДН ============
+
+function calcPdn(income, loanAmount, loanTerm) {
+    const monthlyIncome = income / 12;
+    const monthlyPayment = loanAmount / loanTerm;
+    if (monthlyIncome <= 0) return 100;
+    return Math.round((monthlyPayment / monthlyIncome) * 1000) / 10;
+}
+
 // ============ АНАЛИТИКА ============
 
 function showAnalysis(data) {
     const container = document.getElementById('analysisContainer');
     container.style.display = 'block';
-    
+
+    const pdn = calcPdn(data.income, data.loan_amount, data.loan_term);
+
     const items = [
         { id: 'analysisIncome', value: data.income, suffix: '' },
         { id: 'analysisCredit', value: data.credit_score, suffix: '' },
-        { id: 'analysisDTI', value: Math.round(data.dti_ratio * 100), suffix: '%' },
+        { id: 'analysisDTI', value: pdn, suffix: '%' },
         { id: 'analysisEmployment', value: data.employment_years, suffix: ' лет' }
     ];
     
@@ -272,6 +326,8 @@ function showDecision(result) {
     const decisionText = document.getElementById('resultDecisionText');
     const probabilityNumber = document.getElementById('resultProbabilityNumber');
     const probabilityFill = document.getElementById('probabilityFill');
+    const monthlyPaymentEl = document.getElementById('resultMonthlyPayment');
+    const pdnTextEl = document.getElementById('resultPdnText');
     const rateText = document.getElementById('resultRateText');
     const reasonText = document.getElementById('resultReasonText');
     const detailsDiv = document.getElementById('resultDetails');
@@ -281,12 +337,16 @@ function showDecision(result) {
     
     // Текст решения (мягкий вариант для отказа)
     if (isApproved) {
-        decisionText.textContent = 'Скорее всего, вам одобрят!';
+        decisionText.textContent = 'Скорее всего, кредит одобрен';
         decisionText.className = 'result-decision-text approved';
     } else {
-        decisionText.textContent = 'Скорее всего, вам отказано';
+        decisionText.textContent = 'Скорее всего, кредит не одобрен';
         decisionText.className = 'result-decision-text rejected';
     }
+
+    // Платёж и ПДН
+    monthlyPaymentEl.textContent = `💳 Ежемесячный платёж: $${result.monthly_payment}`;
+    pdnTextEl.textContent = `📉 ПДН: ${result.pdn}% (лимит 50%)`;
     
     // Процент с плавным ростом
     const targetPercent = result.probability;
@@ -315,8 +375,8 @@ function showDecision(result) {
     } else {
         rateText.textContent = '';
     }
-    
-    reasonText.textContent = `📌 ${result.reason}`;
+
+    reasonText.textContent = `📌 ${result.recommendation || result.reason}`;
     
     // Детали
     if (result.details) {
@@ -325,7 +385,8 @@ function showDecision(result) {
         
         html += `<p><strong>Уровень дохода:</strong> ${d.income_level}</p>`;
         html += `<p><strong>Качество кредита:</strong> ${d.credit_quality}</p>`;
-        html += `<p><strong>Долговая нагрузка:</strong> ${d.debt_burden}</p>`;
+        html += `<p><strong>Долговая нагрузка (ПДН):</strong> ${d.pdn}% — ${d.debt_burden}</p>`;
+        html += `<p><strong>Ежемесячный платёж:</strong> $${d.monthly_payment}</p>`;
         html += `<p><strong>Стабильность занятости:</strong> ${d.employment_stability}</p>`;
         
         if (d.risk_factors && d.risk_factors.length > 0) {
@@ -341,6 +402,24 @@ function showDecision(result) {
     }
 }
 
+function updateDtiField() {
+    const income = parseFloat(document.getElementById('income')?.value) || 0;
+    const loanAmount = parseFloat(document.getElementById('loan_amount')?.value) || 0;
+    const loanTerm = parseInt(document.getElementById('loan_term')?.value) || 1;
+    const pdn = calcPdn(income, loanAmount, loanTerm);
+    const dtiField = document.getElementById('dti_ratio');
+    if (dtiField) {
+        dtiField.value = (pdn / 100).toFixed(3);
+    }
+}
+
+['income', 'loan_amount', 'loan_term'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', updateDtiField);
+});
+
+document.addEventListener('DOMContentLoaded', updateDtiField);
+
 // Закрытие по Escape
 document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
@@ -355,4 +434,4 @@ document.getElementById('resultPage').addEventListener('click', function(e) {
     }
 });
 
-console.log('🔑 Kredit Helper загружен!');
+console.log('🔑 Credit Helper загружен!');

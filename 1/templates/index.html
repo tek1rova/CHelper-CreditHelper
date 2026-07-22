@@ -3,10 +3,12 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Kredit Helper - Кредитный помощник</title>
+    <title>Credit Helper - Кредитный помощник</title>
     
     <!-- Google Fonts -->
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     
     <!-- Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -18,10 +20,8 @@
         <!-- Header -->
         <header class="header">
             <div class="logo">
-                <!-- Логотип как текст с обводкой -->
                 <div class="logo-wrapper">
-                    <span class="logo-text-main">Kredit Helper</span>
-                    <span class="logo-glow"></span>
+                    <span class="logo-text-main">Credit Helper</span>
                 </div>
             </div>
             <nav class="nav">
@@ -30,8 +30,16 @@
             </nav>
         </header>
 
+        <!-- Титульная страница -->
+        <section class="welcome-section" id="welcomeSection">
+            <div class="welcome-mark">G!</div>
+            <h1 class="welcome-title">Добро пожаловать</h1>
+            <p class="welcome-subtitle">Credit Helper — ИИ-оценка кредитоспособности за несколько шагов</p>
+            <button class="welcome-btn" id="welcomeEnterBtn" onclick="showAuth()">Войти <i class="fas fa-arrow-right"></i></button>
+        </section>
+
         <!-- Авторизация -->
-        <section class="auth-section" id="authSection">
+        <section class="auth-section" id="authSection" style="display:none;">
             <div class="auth-container">
                 <div class="auth-tabs">
                     <button class="auth-tab active" id="loginTab">Вход</button>
@@ -131,8 +139,8 @@
                             </div>
                             <div class="form-field">
                                 <label class="form-label"><i class="fas fa-chart-pie"></i> DTI (долг/доход)</label>
-                                <input class="form-input" id="dti_ratio" type="number" value="0.25" min="0" max="1" step="0.01">
-                                <span class="input-hint">Отношение долга к доходу (0-1)</span>
+                                <input class="form-input" id="dti_ratio" type="number" value="0.25" min="0" max="1" step="0.01" readonly>
+                                <span class="input-hint">Рассчитывается автоматически по сумме, сроку и доходу (ПДН)</span>
                             </div>
                         </div>
                         <div class="step-actions">
@@ -214,12 +222,7 @@
 
         <!-- Footer -->
         <footer class="footer">
-            <p>&copy; 2026 Kredit Helper. Все права защищены.</p>
-            <div class="footer-links">
-                <a href="#"><i class="fab fa-github"></i></a>
-                <a href="#"><i class="fab fa-telegram"></i></a>
-                <a href="#"><i class="fab fa-linkedin"></i></a>
-            </div>
+            <p>&copy; 2026 Credit Helper. Все права защищены.</p>
         </footer>
     </div>
 
@@ -246,7 +249,7 @@
                         <div class="analysis-bar" id="analysisCreditBar"></div>
                     </div>
                     <div class="analysis-item">
-                        <span class="analysis-label">Долговая нагрузка</span>
+                        <span class="analysis-label">ПДН (платёж/доход)</span>
                         <span class="analysis-value" id="analysisDTI">0</span>
                         <div class="analysis-bar" id="analysisDTIBar"></div>
                     </div>
@@ -279,6 +282,8 @@
                         </div>
                     </div>
                     
+                    <div class="result-rate" id="resultMonthlyPayment"></div>
+                    <div class="result-rate" id="resultPdnText"></div>
                     <div class="result-rate" id="resultRateText"></div>
                     <div class="result-reason" id="resultReasonText"></div>
                     

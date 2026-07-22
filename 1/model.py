@@ -6,6 +6,36 @@ import joblib
 import os
 
 
+def calculate_pdn(income: float, loan_amount: float, loan_term: int) -> dict:
+    """
+    Расчёт ПДН (платёж / доход × 100).
+    income — годовой доход; loan_term — срок в месяцах.
+    Одобрение при ПДН <= 50%.
+    """
+    monthly_income = income / 12
+    monthly_payment = loan_amount / loan_term if loan_term > 0 else loan_amount
+
+    if monthly_income <= 0:
+        pdn = 100.0
+    else:
+        pdn = round((monthly_payment / monthly_income) * 100, 1)
+
+    approved = pdn <= 50
+    recommendation = (
+        "Нагрузка в норме."
+        if approved
+        else "Высокий риск отказа! Попробуйте увеличить срок кредита."
+    )
+
+    return {
+        "monthly_payment": round(monthly_payment, 2),
+        "monthly_income": round(monthly_income, 2),
+        "pdn": pdn,
+        "approved": approved,
+        "recommendation": recommendation,
+    }
+
+
 class CreditModel:
     def __init__(self):
         self.model = None
